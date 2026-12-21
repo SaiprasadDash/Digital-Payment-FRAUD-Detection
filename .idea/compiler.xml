@@ -15,6 +15,14 @@
         <module name="payment-service" />
         <module name="account-service" />
         <module name="notification-service" />
+      </profile>
+      <profile name="Annotation profile for fraud-detection-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
         <module name="fraud-detection-service" />
       </profile>
     </annotationProcessing>

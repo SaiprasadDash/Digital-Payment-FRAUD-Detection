@@ -31,14 +31,14 @@ public class TransactionController {
     public ResponseEntity<TransactionResponse> getTransaction(
             @PathVariable String transactionId
     ){
-        return ResponseEntity.ok(TransactionService.getTransaction(transactionId));
+        return ResponseEntity.ok(transactionService.getTransaction(transactionId));
     }
 
     @GetMapping("/account/{accountNumber}")
     public ResponseEntity<List<TransactionResponse>> getTransactionHistory(
             @PathVariable String accountNumber
     ){
-        return ResponseEntity.ok(TransactionService.getTransactionHistory(accountNumber));
+        return ResponseEntity.ok(transactionService.getTransactionHistory(accountNumber));
     }
     @PostMapping("/{transactionID}/verify")
     public ResponseEntity<List<TransactionResponse>> verifyOTP(
@@ -46,6 +46,6 @@ public class TransactionController {
             @RequestParam String otp
     ){
         log.info("Verify OTP for transaction id {}", transactionId);
-        return ResponseEntity.ok(TransactionService.verifyOTP(transactionId, otp));
+        return ResponseEntity.ok(transactionService.verifyOTP(transactionId, otp));
     }
 }

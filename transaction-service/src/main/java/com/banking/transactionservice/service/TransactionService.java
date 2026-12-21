@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -86,10 +87,14 @@ public class TransactionService {
     }
 
     public List<TransactionResponse> getTransactionHistory(String accountNumber) {
-
+        return transactionRepository
+                .findBySenderAccountNumberOrderByCreatedAtDesc(accountNumber)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
-    public TransactionResponse mapToResponse(Transaction transaction) {
+    private TransactionResponse mapToResponse(Transaction transaction) {
 
         TransactionResponse response = new TransactionResponse();
         response.setId(transaction.getId());
