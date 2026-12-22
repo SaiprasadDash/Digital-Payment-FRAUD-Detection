@@ -1,6 +1,6 @@
-package com.banking.notificationservice.dto;
+package com.banking.paymentservice.dto;
 
-import com.banking.notificationservice.entity.PaymentStatus;
+import com.banking.paymentservice.entity.PaymentStatus;
 
 import java.math.BigDecimal;
 

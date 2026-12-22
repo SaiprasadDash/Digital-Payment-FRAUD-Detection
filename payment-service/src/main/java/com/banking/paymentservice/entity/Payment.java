@@ -1,4 +1,4 @@
-package com.banking.notificationservice.entity;
+package com.banking.paymentservice.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

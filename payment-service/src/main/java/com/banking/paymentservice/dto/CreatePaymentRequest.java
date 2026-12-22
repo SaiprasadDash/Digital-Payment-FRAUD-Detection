@@ -1,4 +1,4 @@
-package com.banking.notificationservice.dto;
+package com.banking.paymentservice.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;

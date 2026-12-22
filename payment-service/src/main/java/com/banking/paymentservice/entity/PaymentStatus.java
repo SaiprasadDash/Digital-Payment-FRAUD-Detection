@@ -1,4 +1,4 @@
-package com.banking.notificationservice.entity;
+package com.banking.paymentservice.entity;
 
 public enum PaymentStatus {
     CREATED,
