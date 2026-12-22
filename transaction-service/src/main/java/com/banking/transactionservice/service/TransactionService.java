@@ -5,6 +5,7 @@ import com.banking.transactionservice.dto.TransactionResponse;
 import com.banking.transactionservice.dto.TransferRequest;
 import com.banking.transactionservice.entity.TransactionStatus;
 import com.banking.transactionservice.entity.TransactionType;
+import com.banking.transactionservice.event.TransactionCompletedEvent;
 import com.banking.transactionservice.event.TransactionInitiatedEvent;
 import com.banking.transactionservice.repository.TransactionRepository;
 import com.banking.transactionservice.entity.Transaction;
@@ -14,7 +15,10 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -32,6 +36,7 @@ public class TransactionService {
     private static final String TRANSACTION_INITIATED_TOPIC = "transaction.initiated";
     private static final String TRANSACTION_COMPLETED_TOPIC = "transaction.completed";
     private static final String TRANSACTION_REFUNDED_TOPIC = "transaction.refunded";
+    private static final String FRAUD_DETECTED_TOPIC = "fraud.detected";
 
     /**
      * SAGA Step - 1 : Initiate transfer
@@ -118,7 +123,7 @@ public class TransactionService {
             //Block account and refund
             log.warn("Wrong OTP - blocking account and refunding: {}", transactionID);
             redisTemplate.delete(otpKey);
-            blockAccountAndCompesate(transaction,
+            blockAccountAndCompensate(transaction,
                     "Wrong OTP - transaction cancelled" +
                     "Account Blocked for security"
             );
@@ -129,6 +134,79 @@ public class TransactionService {
         redisTemplate.delete(otpKey);
         completeTransaction(transaction);
         return mapToResponse(transaction);
+    }
+
+    public void compensateTransaction(Transaction transaction, String reason) {
+        log.warn("SAGA compensation - refunding: {} amount: {}",
+                transaction.getSenderAccountNumber(), transaction.getAmount()
+        );
+
+        //CREDIT MONEY BACK TO SENDER
+        accountServiceClient.creditBalance(
+                transaction.getSenderAccountNumber(),
+                transaction.getAmount());
+
+        transaction.setStatus(TransactionStatus.FLAGGED);
+        transaction.setFailureReason(reason +
+                "SAGA Compensation executed amount refunded at " + LocalDateTime.now());
+
+        transactionRepository.save(transaction);
+
+        //PUBLISH refund event - Notification service will Start
+        Map<String, Object> refundEvent = new HashMap<>();
+        refundEvent.put("transactionId", transaction.getId());
+        refundEvent.put("senderAccountNumber", transaction.getSenderAccountNumber());
+        refundEvent.put("amount", transaction.getAmount());
+        refundEvent.put("reason", reason);
+
+        kafkaTemplate.send(TRANSACTION_REFUNDED_TOPIC, refundEvent);
+
+        log.info("SAGA COMPENSATION COMPLETED: {} refund to - {}", transaction.getAmount(), transaction.getSenderAccountNumber());
+    }
+
+    public void blockAccountAndCompensate(Transaction transaction, String reason) {
+        Map<String, Object> refundEvent = new HashMap<>();
+        refundEvent.put("transactionId", transaction.getId());
+        refundEvent.put("accountNumber", transaction.getSenderAccountNumber());
+        refundEvent.put("reason", reason);
+
+        kafkaTemplate.send(TRANSACTION_COMPLETED_TOPIC, refundEvent);
+        log.warn("fraud.detected your account - {} is blocked, kindly contact to bank",  transaction.getSenderAccountNumber());
+
+        //SAGA COMPENSATION - refund sender
+        compensateTransaction(transaction, reason);
+    }
+
+    public void completeTransaction(Transaction transaction) {
+        transaction.setStatus(TransactionStatus.COMPLETED);
+        transaction.setCompletedAt(LocalDateTime.now());
+        transactionRepository.save(transaction);
+
+        TransactionCompletedEvent completedEvent = new TransactionCompletedEvent(
+                transaction.getId(),
+                transaction.getSenderAccountNumber(),
+                transaction.getReceiverAccountNumber(),
+                transaction.getAmount(),
+                transaction.getDescription()
+        );
+
+        kafkaTemplate.send(TRANSACTION_COMPLETED_TOPIC, transaction.getId(), completedEvent);
+
+        log.info("SAGA COMPLETE - Transaction: {} completed", transaction.getId());
+    }
+
+    public void processTransaction(String transactionID) {
+        Transaction transaction = transactionRepository.findById(transactionID)
+                .orElseThrow(() -> new RuntimeException(
+                        "Transaction with id " + transactionID + " not found"
+                ));
+
+        if (transaction.getStatus() != TransactionStatus.PROCESSING) {
+            log.warn("Transaction is {} not Processing - skipping", transactionID);
+            return;
+        }
+
+        completeTransaction(transaction);
     }
 
     private TransactionResponse mapToResponse(Transaction transaction) {

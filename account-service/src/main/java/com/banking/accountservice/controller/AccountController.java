@@ -72,6 +72,7 @@ public class AccountController {
      * 2. Transaction completed -> Credit receiver
      */
 
+    @PutMapping("/{accountNumber}/credit")
     public ResponseEntity<String> creditBalance(
             @PathVariable String accountNumber,
             @PathVariable BigDecimal amount
