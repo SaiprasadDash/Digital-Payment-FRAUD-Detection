@@ -32,7 +32,7 @@ public class PaymentController  {
             @Valid @RequestBody CreatePaymentRequest request
             ) throws RazorpayException {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(paymentService.createPaymentRequest(request));
+                .body(paymentService.createPaymentOrder(request));
     }
 
     @PostMapping("/webhook")
