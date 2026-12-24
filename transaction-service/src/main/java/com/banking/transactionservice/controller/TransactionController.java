@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/transaction")
+@RequestMapping("/api/v1/transactions")
 @Slf4j
 @RequiredArgsConstructor
 public class TransactionController {
@@ -41,7 +41,7 @@ public class TransactionController {
         return ResponseEntity.ok(transactionService.getTransactionHistory(accountNumber));
     }
     @PostMapping("/{transactionID}/verify")
-    public ResponseEntity<List<TransactionResponse>> verifyOTP(
+    public ResponseEntity<TransactionResponse> verifyOTP(
             @PathVariable String transactionId,
             @RequestParam String otp
     ){

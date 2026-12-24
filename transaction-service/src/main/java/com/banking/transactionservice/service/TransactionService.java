@@ -170,7 +170,7 @@ public class TransactionService {
         refundEvent.put("accountNumber", transaction.getSenderAccountNumber());
         refundEvent.put("reason", reason);
 
-        kafkaTemplate.send(TRANSACTION_COMPLETED_TOPIC, refundEvent);
+        kafkaTemplate.send(FRAUD_DETECTED_TOPIC, refundEvent);
         log.warn("fraud.detected your account - {} is blocked, kindly contact to bank",  transaction.getSenderAccountNumber());
 
         //SAGA COMPENSATION - refund sender

@@ -1,0 +1,105 @@
+
+# =================================
+# IntelliJ IDEA
+# =================================
+.idea/
+*.iml
+*.iws
+out/
+
+# =================================
+# Maven
+# =================================
+target/
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+
+# =================================
+# Java
+# =================================
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# =================================
+# Spring Boot Configuration
+# =================================
+**/src/main/resources/application.properties
+**/src/main/resources/application-*.properties
+**/src/main/resources/application.yml
+**/src/main/resources/application-*.yml
+
+# Keep example configurations
+!**/src/main/resources/application.properties.example
+!**/src/main/resources/application.yml.example
+
+# =================================
+# Environment Variables / Secrets
+# =================================
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+
+# =================================
+# Logs
+# =================================
+*.log
+logs/
+
+# =================================
+# Docker / Database persistent data
+# =================================
+postgres-data/
+redis-data/
+kafka-data/
+data/
+
+# =================================
+# OS Files
+# =================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# =================================
+# VS Code
+# =================================
+.vscode/
+
+# =================================
+# Temporary Files
+# =================================
+*.tmp
+*.bak
+*.swp
+*.orig
+
+# =================================
+# Test Reports
+# =================================
+surefire-reports/
+failsafe-reports/
+
+# =================================
+# Python (if applicable)
+# =================================
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# =================================
+# Build / Coverage
+# =================================
+build/
+.gradle/
+coverage/
