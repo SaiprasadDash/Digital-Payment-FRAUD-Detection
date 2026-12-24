@@ -195,7 +195,7 @@ public class TransactionService {
         log.info("SAGA COMPLETE - Transaction: {} completed", transaction.getId());
     }
 
-    public void processTransaction(String transactionID) {
+    public void procssCleanResult(String transactionID) {
         Transaction transaction = transactionRepository.findById(transactionID)
                 .orElseThrow(() -> new RuntimeException(
                         "Transaction with id " + transactionID + " not found"
